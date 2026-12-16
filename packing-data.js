@@ -2,7 +2,7 @@
 window.PackingData={
  // Work in hundredths of kg so the proposed parcels always sum to the total.
  distribute(d){
-  if(!d.weightPlan?.enabled)return '';
+  if(!d.weightPlan?.enabled||d.carrier?.simple)return '';
   const total=Math.round(Number(d.weightPlan.total)*100),locked=d.weightPlan.locked||[],free=d.parcels.map((p,i)=>i).filter(i=>!locked[i]);
   const fixed=d.parcels.reduce((sum,p,i)=>sum+(locked[i]?Math.round(Number(p.weight)*100):0),0),rest=total-fixed;
   if(!Number.isFinite(total)||total<=0||!Number.isFinite(fixed)||d.parcels.some((p,i)=>locked[i]&&(!p.weight||Number(p.weight)<=0)))return 'Kontrollér de manuelt angivne vægte.';
