@@ -219,7 +219,7 @@ body[data-role=office] .num{font-variant-numeric:tabular-nums}
 body[data-role=office] .muted{color:var(--o-muted)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Topbjælke */
-body[data-role=office] header.office-header{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px 20px;height:auto;min-height:64px;padding:calc(10px + env(safe-area-inset-top)) max(24px,calc((100vw - 1600px)/2)) 10px;background:#183f31}
+body[data-role=office] header.office-header{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px 20px;height:auto;min-height:64px;padding:calc(10px + env(safe-area-inset-top)) max(16px,calc((100vw - min(96vw,2400px))/2)) 10px;background:#183f31}
 body[data-role=office] header.office-header img{width:150px}
 body[data-role=office] .app-name{color:#e8f0e6;font-size:15px;font-weight:600;padding-left:16px;border-left:1px solid #e8f0e64d;white-space:nowrap}
 body[data-role=office] header .office-search{flex:1 1 320px;max-width:560px;width:auto;display:flex;align-items:center;gap:8px;height:42px;margin:0;padding:0 5px 0 12px;background:#ffffff1a;border:1px solid #e8f0e633;border-radius:10px;color:#e8f0e6}
@@ -234,7 +234,8 @@ body[data-role=office] header .notify-button{min-height:0;height:38px;padding:0 
 body[data-role=office] header .notify-button.on{background:#d1e3b72e;border-color:#d1e3b7;color:#fff}
 body[data-role=office] header .notify-button:hover{background:#ffffff1f}
 /* Værktøjslinje */
-body[data-role=office] main{width:auto;max-width:1600px;margin:0 auto;padding:0 max(24px,calc((100vw - 1600px)/2)) 96px;box-sizing:border-box}
+/* 1.4.3: som leveringskontoret: 96 % af skærmen, højst 2400 px. Den tidligere max-width 1600 px + sidemargen (100vw - 1600px)/2 gjorde indholdet SMALLERE jo bredere skærmen var (640 px på en 2560 px skærm). */
+body[data-role=office] main{width:96%;max-width:2400px;margin:0 auto;padding:0 0 96px;box-sizing:border-box}
 body[data-role=office] .office-tools{display:block;padding:12px 0;background:#f4f5f0;border-bottom:1px solid var(--o-line);box-shadow:none}
 body[data-role=office] .office-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 body[data-role=office] .view-toggle{display:inline-flex;padding:3px;border-radius:10px;background:#e6ebe2}
