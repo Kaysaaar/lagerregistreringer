@@ -356,3 +356,9 @@ body[data-role=office] .order-summary>*{grid-column:auto;grid-row:auto}
  body[data-role=office] .order-columns,body[data-role=office] .order-list .office-grid{min-width:765px}
  body[data-role=office] .order-columns>span:nth-child(5),body[data-role=office] .order-summary .c-dims{display:none}
 }
+/* 1.4.4: fjern/gendan ordre i kontoroversigten */
+body[data-role=office] .removed-badge{padding:2px 7px;border-radius:20px;background:#fff0ec;color:#943b2d;font-size:11px;font-weight:700}
+body[data-role=office] .removed-pill{background:#fff0ec;color:#943b2d}
+body[data-role=office] .order-info .remove-order{margin-top:10px;border-color:transparent;background:transparent;color:#943b2d;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+body[data-role=office] .order-info .restore-order{margin-top:10px;background:#204c3b;border-color:#204c3b;color:#fff}
+body[data-role=office] .undo-remove{min-height:0;height:30px;margin-left:8px;padding:0 12px;border:1px solid #8ca978;border-radius:8px;background:#fff;color:#204c3b;font-weight:700}
