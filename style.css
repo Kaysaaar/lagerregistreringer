@@ -336,3 +336,7 @@ body[data-role=office] .older-note{margin:-2px 0 10px;padding:8px 12px;border-ra
 .external-doc-field small,.simple-weight small{font-weight:400;font-size:13px}
 .external-doc-field input,.simple-weight input{font-size:18px;letter-spacing:.04em}
 .external-doc-field input::placeholder,.simple-weight input::placeholder{letter-spacing:0;font-size:16px;font-weight:400}
+
+/* 1.4.1: på telefonen ligger opdateringsbanneret nederst på siden (ses på typevalget efter hvert Gem) i stedet for over Gem-bjælken; på kontoret holder live-banneret afstand til valgbjælken */
+body[data-role=warehouse] .update-banner{position:static}
+body.selecting-orders .office-live-update{bottom:calc(var(--sel-h,56px) + 40px)}
