@@ -60,7 +60,7 @@ body[data-role=warehouse] main{margin-top:22px}
 
 .report-selecting .order-chevron{visibility:hidden}.report-selecting .order-summary{cursor:pointer}
 
-.report-pdf-actions{display:flex;align-items:center;gap:20px}.report-paper table{table-layout:fixed}.report-paper th:nth-child(1){width:13%}.report-paper th:nth-child(2){width:23%}.report-paper th:nth-child(3){width:34%}.report-paper th:nth-child(4){width:7%}.report-paper th:nth-child(5){width:23%}.report-paper td{overflow-wrap:anywhere}#dispatchReport{max-width:1120px}
+.report-pdf-actions{display:flex;align-items:center;gap:20px}.report-paper table{table-layout:fixed}/* 1.4.5: seks kolonner (Eksternt bilagsnr. efter Ordrenummer), samme fordeling som PDF'en. */.report-paper th:nth-child(1){width:11.5%}.report-paper th:nth-child(2){width:13%}.report-paper th:nth-child(3){width:18%}.report-paper th:nth-child(4){width:26.5%}.report-paper th:nth-child(5){width:5.5%}.report-paper th:nth-child(6){width:25.5%}.report-paper td{overflow-wrap:anywhere}#dispatchReport{max-width:1120px}
 
 /* Compact date control; preserve 17px input text to avoid iPhone focus zoom. */
 #deliveryInfo{margin-top:22px}
