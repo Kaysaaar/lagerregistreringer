@@ -2,12 +2,26 @@
 window.PackingScan={busy:false,cameraCrop(width,height,ratio){
  const cropWidth=Math.min(width,height*ratio),cropHeight=Math.min(height,width/ratio);
  return {x:(width-cropWidth)/2,y:(height-cropHeight)/2,width:cropWidth,height:cropHeight};
+},sharpness(canvas){
+ // Jo flere bratte overgange mellem lyst og mørkt midt på labelen, jo skarpere er teksten.
+ const w=Math.min(900,Math.round(canvas.width*.6)),h=Math.min(900,Math.round(canvas.height*.5)),d=canvas.getContext('2d').getImageData(Math.round((canvas.width-w)/2),Math.round((canvas.height-h)/2),w,h).data,row=w*4;let sum=0;
+ for(let y=0;y<h-1;y+=2)for(let i=y*row+1,end=i+row-4;i<end;i+=8){const a=d[i+4]-d[i],b=d[i+row]-d[i];sum+=a*a+b*b;}
+ return sum/(w*h);
+},async sharpest(draw,{frames=6,gap=100,keep=2,alive=()=>true}={}){
+ // Hånden ryster mest lige i det øjeblik, man trykker. Derfor tages flere billeder over et halvt sekund, og de skarpeste bruges.
+ const best=[];for(let i=0;i<frames;i++){if(i)await new Promise(r=>setTimeout(r,gap));if(!alive())break;const spare=best.length>keep?best.pop().canvas:document.createElement('canvas');draw(spare);best.push({canvas:spare,score:this.sharpness(spare)});best.sort((a,b)=>b.score-a.score);}
+ best.slice(keep).forEach(b=>{b.canvas.width=b.canvas.height=0;});return best.slice(0,keep).map(b=>b.canvas);
+},jpeg(canvas,limit,qualities){
+ for(const q of qualities){const data=canvas.toDataURL('image/jpeg',q);if(data.length<=limit)return data;}
+ const c=document.createElement('canvas');c.width=Math.round(canvas.width*.7);c.height=Math.round(canvas.height*.7);c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.7);return data.length<=limit?data:'';
 },reviewFlags(result,{mode="delivery",orderOnly=false}={}){
- // Felter, der ikke kunne læses sikkert. De vises gule på kontrolskærmen og nævnes øverst.
- const flags=[!result.order&&['order','ordrenummer'],!orderOnly&&!result.count&&['count','antal colli'],!result.totalWeight&&['total','vægt'],!orderOnly&&!result.deliveryDate&&['deliveryDate','leveringsdag'],!orderOnly&&result.externalDocUnclear&&['externalDoc','eksternt bilagsnr.'],!orderOnly&&!result.customer&&['customer',mode==='label'?'leveringsnavn':'leveringsmodtager'],!orderOnly&&!result.city&&['city','by'],!orderOnly&&(!result.address||result.addressSource==='customer')&&['address','leveringsadresse']];
+ // Felter, der ikke kunne læses, eller som serveren er i tvivl om (uncertain). De vises gule på kontrolskærmen og nævnes øverst.
+ const unsure=name=>!result[name]||(result.uncertain||[]).includes(name);
+ const flags=[unsure('order')&&['order','ordrenummer'],!orderOnly&&unsure('count')&&['count','antal colli'],unsure('totalWeight')&&['total','vægt'],!orderOnly&&unsure('deliveryDate')&&['deliveryDate','leveringsdag'],!orderOnly&&(result.externalDocUnclear||(result.uncertain||[]).includes('externalDoc'))&&['externalDoc','eksternt bilagsnr.'],!orderOnly&&unsure('customer')&&['customer',mode==='label'?'leveringsnavn':'leveringsmodtager'],!orderOnly&&unsure('city')&&['city','by'],!orderOnly&&(unsure('address')||result.addressSource==='customer')&&['address','leveringsadresse']];
  return flags.filter(Boolean).map(([field,label])=>({field,label}));
-},reviewMessage(flags,{mode="delivery",customerAddress=false,edited=false}={}){
+},reviewMessage(flags,{mode="delivery",customerAddress=false,edited=false,twice=false}={}){
  const paper=mode==='label'?'labelen':'følgesedlen',names=flags.map(f=>f.label),list=names.length>1?names.slice(0,-1).join(', ')+' og '+names.at(-1):names[0];
+ if(!names.length&&twice&&!edited)return 'Læst to gange med samme resultat.';
  if(!names.length)return (edited?'':'Alt er aflæst. ')+'Sammenlign felterne med '+paper+'.';
  return (names.length>3?'Tjek de '+names.length+' gule felter. De':'Tjek '+list.replace(/\.$/,'')+'. '+(names.length>1?'De gule felter':'Det gule felt'))+' kunne ikke læses sikkert.'+(customerAddress&&flags.some(f=>f.field==='address')?' Kundens adresse er brugt som forslag.':'');
 },open:async function({draft,scan,apply,mode="delivery",simple=false,orderOnly=false,extraWeight=0}){
@@ -24,17 +38,23 @@ window.PackingScan={busy:false,cameraCrop(width,height,ratio){
  const submitError=message=>{const el=dialog.querySelector('[data-submit-error]');el.textContent=message;el.hidden=!message;};
  const close=()=>{if(saving)return;generation++;stop();watch.stop();if(imageUrl)URL.revokeObjectURL(imageUrl);dialog.close();dialog.remove();this.busy=false;};
  dialog.querySelector('[data-close]').onclick=close;dialog.addEventListener('cancel',e=>{if(e.target!==dialog)return;e.preventDefault();if(dialog.classList.contains('zoomed'))zoom(false);else close();});
- const status=dialog.querySelector('[data-status]'),form=dialog.querySelector('form'),input=dialog.querySelector('[type=file]'),button=form.querySelector('button'),thumb=dialog.querySelector('[data-zoom]');let flags=[],flagged=[],customerAddress=false,edited=false;
- const showStatus=()=>{status.textContent=window.PackingScan.reviewMessage(flags,{mode,customerAddress,edited});status.className=flags.length?'check':'ok';for(const el of form.elements)el.closest('label')?.classList.toggle('check',flags.some(f=>f.field===el.name));dialog.querySelector('[data-doc-warning]').hidden=!flags.some(f=>f.field==='externalDoc');};
+ const status=dialog.querySelector('[data-status]'),form=dialog.querySelector('form'),input=dialog.querySelector('[type=file]'),button=form.querySelector('button'),thumb=dialog.querySelector('[data-zoom]');let flags=[],flagged=[],customerAddress=false,edited=false,twice=false;
+ const showStatus=()=>{status.textContent=window.PackingScan.reviewMessage(flags,{mode,customerAddress,edited,twice});status.className=flags.length?'check':'ok';for(const el of form.elements)el.closest('label')?.classList.toggle('check',flags.some(f=>f.field===el.name));dialog.querySelector('[data-doc-warning]').hidden=!!form.elements.externalDoc.value||!flags.some(f=>f.field==='externalDoc');};
  form.addEventListener('input',e=>{submitError('');edited=true;const left=flagged.filter(f=>f.field===e.target.name?!e.target.value.trim():flags.includes(f));if(left.length!==flags.length){flags=left;showStatus();}});
  thumb.onclick=()=>{if(dialog.classList.contains('review'))zoom(!dialog.classList.contains('zoomed'));};
  async function readImage(source){const request=++generation;form.hidden=true;status.className='';status.textContent=labelMode?'Aflæser label…':'Aflæser følgeseddel…';input.disabled=true;capture.disabled=true;retry.disabled=true;
  try{const width=source.videoWidth||source.naturalWidth,height=source.videoHeight||source.naturalHeight;if(!width||!height)throw Error('Kameraet er ikke klar endnu.');
- const crop=labelMode&&source===video&&getComputedStyle(video).objectFit==='cover'?window.PackingScan.cameraCrop(width,height,video.clientWidth/video.clientHeight):{x:0,y:0,width,height};const c=document.createElement('canvas'),scale=Math.min(1,(labelMode&&crop.height>=crop.width?1600:2000)/Math.max(crop.width,crop.height));c.width=Math.round(crop.width*scale);c.height=Math.round(crop.height*scale);c.getContext('2d').drawImage(source,crop.x,crop.y,crop.width,crop.height,0,0,c.width,c.height);let data=c.toDataURL('image/jpeg',labelMode?.8:.85);if(data.length>2600000)data=c.toDataURL('image/jpeg',.65);if(data.length>2600000)throw Error('Billedet er for stort. Tag et nyt billede tættere på sedlen.');
+ const crop=labelMode&&source===video&&getComputedStyle(video).objectFit==='cover'?window.PackingScan.cameraCrop(width,height,video.clientWidth/video.clientHeight):{x:0,y:0,width,height};const scale=Math.min(1,(labelMode?2400:2000)/Math.max(crop.width,crop.height)),draw=c=>{c.width=Math.round(crop.width*scale);c.height=Math.round(crop.height*scale);c.getContext('2d').drawImage(source,crop.x,crop.y,crop.width,crop.height,0,0,c.width,c.height);};
+ const live=labelMode&&source===video;if(live)status.textContent='Hold telefonen stille…';
+ const shots=await window.PackingScan.sharpest(draw,live?{alive:()=>request===generation&&!!stream}:{frames:1,keep:1});if(request!==generation)return;if(!shots.length)throw Error('Kameraet er ikke klar endnu.');
+ // Serveren tager imod højst 3 mio. tegn i alt. Billede 2 er kun til kontrol og må fylde mindst.
+ const total=2850000,data=window.PackingScan.jpeg(shots[0],shots[1]?1800000:2600000,[.85,.75,.65,.55]);if(!data)throw Error('Billedet er for stort. Tag et nyt billede tættere på sedlen.');
+ const second=shots[1]?window.PackingScan.jpeg(shots[1],total-data.length,[.85,.75,.65,.55]):'',size=shots[0].width+'x'+shots[0].height;shots.forEach(c=>{c.width=c.height=0;});
+ status.textContent=labelMode?'Aflæser label…':'Aflæser følgeseddel…';
  stop();dialog.classList.remove('no-camera');dialog.querySelector('img').src=data;thumb.hidden=false;view('reading');
- const result=await scan(data.split(',')[1]);if(request!==generation)return;
+ const result=await scan(data.split(',')[1],second?{base64b:second.split(',')[1],size}:{size});if(request!==generation)return;
  for(const [field,value] of Object.entries({order:result.order||(orderOnly?'':draft.order),deliveryDate:result.deliveryDate,customer:result.customer,city:result.city,address:result.address,count:result.count||draft.parcels.length,total:result.totalWeight==null?'':String(result.totalWeight).replace('.',','),externalDoc:result.layout?result.externalDoc||'':draft.externalDoc||''}))form.elements[field].value=value||'';
- flags=flagged=window.PackingScan.reviewFlags(result,{mode,orderOnly});customerAddress=result.addressSource==='customer';edited=false;submitError('');showStatus();view('review');form.hidden=false;dialog.scrollTop=0;
+ flags=flagged=window.PackingScan.reviewFlags(result,{mode,orderOnly});customerAddress=result.addressSource==='customer';twice=result.readings>1;edited=false;submitError('');showStatus();view('review');form.hidden=false;dialog.scrollTop=0;
  }catch(e){if(request===generation){status.textContent=e.message;if(stream)capture.hidden=false;else view('failed');}}finally{if(request===generation){input.disabled=false;capture.disabled=false;retry.disabled=false;}}}
  input.onchange=async()=>{const file=input.files[0];input.value='';if(!file)return;const request=generation;try{if(file.size>30000000)throw Error('Billedet er for stort. Tag et nyt billede.');if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);const img=new Image();img.src=imageUrl;await img.decode();if(request!==generation)return;await readImage(img);}catch(e){status.className=form.hidden?'':'check';status.textContent=e.message;view(form.hidden?'failed':'review');}};
  capture.onchange=()=>{if(!window.LiveCamera.ready(video,stream)){status.textContent='Kameraet var gået i stå. Vent et øjeblik, og scan igen.';watch.check();setTimeout(()=>{if(window.LiveCamera.ready(video,stream))status.textContent='';},1800);return;}window.LiveCamera.haptic();readImage(video);};
