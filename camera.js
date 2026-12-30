@@ -2,6 +2,9 @@
 // Fælles kamerahjælp til fotokameraet (app.js) og scanningen (packing-scan.js).
 // iPhone sætter kamerabilledet på pause ved systemdialoger, opkald og app-skift og starter det ikke altid igen.
 window.LiveCamera={
+ // Android regner bredde og højde ud fra kameraets liggende sensor og vender dem først bagefter, når telefonen holdes oprejst.
+ // Beder man om et stående format dér, beskæres billedet til et liggende udsnit. Derfor bedes Android om sensorens eget 4:3-format.
+ size(short,long,ratio){return /Android/i.test(navigator.userAgent)?{width:{ideal:long},height:{ideal:Math.round(long*3/4)}}:{width:{ideal:short},height:{ideal:long},...(ratio?{aspectRatio:{ideal:ratio}}:{})};},
  // Er billedet på skærmen levende? Ellers ville udløseren gemme et gammelt billede.
  ready(video,stream){const track=stream&&stream.getVideoTracks()[0];return !!track&&track.readyState==='live'&&!track.muted&&!video.paused&&video.readyState>=2;},
  // Android vibrerer her. iPhone har ikke vibrate; dér kommer trykket fra, at udløseren er en ægte kontakt (input switch), som fingeren rammer.

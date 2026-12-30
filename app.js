@@ -46,9 +46,11 @@ async function setCount(n){const d=state.draft;n=Math.max(1,Math.min(30,n));if(n
 // Antal colli kan også tastes. Flere colli kommer frem efter en kort pause; færre først, når feltet forlades, så "12" ikke fjerner colli ved det første ciffer.
 function bindCount(){const el=$('#countValue'),d=state.draft,limit='Der kan højst være 30 colli på en registrering.';let timer=0;
  const commit=async()=>{clearTimeout(timer);const n=Number(el.value);try{if(n>30)error(limit);else{const m=$('#message');if(m?.textContent===limit){m.textContent='';m.className='';}if(n>=1)await setCount(n);}}catch(e){error(e.message);}finally{if(el.isConnected&&state.draft===d&&document.activeElement!==el)el.value=d.parcels.length;}};
- el.onfocus=()=>setTimeout(()=>{if(document.activeElement===el)el.select();},0);
+ // Androids tilbageknap skjuler tastaturet, men lader feltet beholde fokus. Tallet gælder alligevel, når tastaturet er væk.
+ const vv=window.visualViewport;let lowest=0;const keyboard=()=>{if(document.activeElement!==el||!el.isConnected){vv.removeEventListener('resize',keyboard);return;}if(vv.height<lowest)lowest=vv.height;else if(vv.height-lowest>120)el.blur();};
+ el.onfocus=()=>{if(vv){lowest=vv.height;vv.addEventListener('resize',keyboard);}setTimeout(()=>{if(document.activeElement===el)el.select();},0);};
  el.oninput=()=>{el.value=el.value.replace(/\D/g,'');clearTimeout(timer);const n=Number(el.value);if(n>d.parcels.length&&n<=30)timer=setTimeout(()=>{if(el.isConnected&&state.draft===d&&n>d.parcels.length)setCount(n).catch(e=>error(e.message));},600);};
- el.onblur=commit;el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}};}
+ el.onblur=()=>{vv?.removeEventListener('resize',keyboard);return commit();};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}};}
 let persistTimer=null;
 function persistSoon(){clearTimeout(persistTimer);persistTimer=setTimeout(()=>{persistTimer=null;persist().catch(e=>error(e.message));},400);}
 function flushPersist(){if(persistTimer){clearTimeout(persistTimer);persistTimer=null;persist().catch(e=>error(e.message));}}

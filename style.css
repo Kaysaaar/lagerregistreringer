@@ -576,3 +576,6 @@ body[data-role=warehouse]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI
  .parcel-row input{padding:0;font-size:16px;letter-spacing:-.04em}
  .parcel-row button{width:30px}
 }
+/* 1.7.2 Android: træk ned må ikke genindlæse siden midt i en registrering, og telefonens tvungne mørke tema må ikke ændre de gule felter. */
+:root{color-scheme:light only}
+html,body{overscroll-behavior-y:contain}
