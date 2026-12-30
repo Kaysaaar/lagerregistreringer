@@ -1,5 +1,9 @@
 'use strict';
 (()=>{
+ // Version og opdateringslink står samlet nederst på telefonens skærm.
+ const controls=document.createElement('div');controls.className='update-controls';
+ if(document.body.dataset.role==='warehouse'){const version=document.createElement('p');version.className='app-version';version.textContent='Lagerregistreringer · '+window.LAGER_CONFIG.version;controls.append(version);}
+ document.body.append(controls);
  if(!('serviceWorker' in navigator))return;
  let requested=false,registration,lastCheck=0;
  const banner=document.createElement('aside');
@@ -7,7 +11,7 @@
  const button=document.createElement('button'),message=document.createElement('p');
  button.type='button';button.className='primary';
  button.textContent='Opdatering klar – tryk her for at opdatere';
- message.setAttribute('role','status');banner.append(button,message);document.body.append(banner);
+ message.setAttribute('role','status');banner.append(button,message);controls.before(banner);
  const show=()=>{if(registration.waiting&&navigator.serviceWorker.controller)banner.hidden=false;};
  button.onclick=async()=>{
   button.disabled=true;message.textContent='';
@@ -27,7 +31,7 @@
  const checker=document.createElement('button');
  checker.type='button';checker.className='update-check';checker.textContent='Søg efter opdatering';
  const checkStatus=document.createElement('p');checkStatus.className='update-check-status';checkStatus.setAttribute('role','status');
- const controls=document.createElement('div');controls.className='update-controls';controls.append(checker,checkStatus);document.body.append(controls);
+ controls.append(checker,checkStatus);
  checker.disabled=true;
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
   registration=r;checker.disabled=false;show();

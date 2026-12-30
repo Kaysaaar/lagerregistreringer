@@ -466,3 +466,58 @@ body[data-role=warehouse] #viewer #viewerCount{position:absolute;left:0;right:0;
  .sheet img{height:84px}
 }
 @media (prefers-reduced-motion:reduce){.camera-stage.snap::after,.sheet[open]{animation:none}}
+/* 1.6.0: kontrolskærmen efter scanning. Lille billede og besked øverst, felterne med det samme og knappen fast i bunden. */
+.camera-live>form,.camera-live>.scan-thumb{display:none}
+.scan-thumb{display:block;min-height:0;margin:0 auto 16px;padding:0;border:0;border-radius:12px;background:transparent}
+.delivery-scan .scan-thumb .scan-preview{display:block;margin:0 auto}
+.delivery-scan.review{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:repeat(4,auto) 1fr;gap:0 14px;--pl:max(20px,env(safe-area-inset-left,0px));--pr:max(20px,env(safe-area-inset-right,0px));padding:0 var(--pr) 0 var(--pl);overflow-y:auto;overscroll-behavior:contain}
+.review>.row{grid-column:1/-1;position:sticky;top:0;z-index:2;margin:0 calc(-1*var(--pr)) 14px calc(-1*var(--pl));padding:12px calc(var(--pr) - 6px) 12px var(--pl);background:#fff;border-bottom:1px solid var(--line)}
+.review>.row h2{font-size:1.15rem}
+.review>.row+p,.review:not(.no-camera)>.scan-capture{display:none}
+.review.no-camera>.scan-capture{grid-column:1/-1;margin:0 0 10px;border:1px solid var(--line)}
+.review>.scan-thumb{grid-column:1;grid-row:2/4;align-self:start;position:relative;width:72px;height:104px;margin:0;border:1px solid var(--line);overflow:hidden;background:#eef1eb}
+.review.no-camera>.scan-thumb{grid-row:3/5}
+.delivery-scan.review>.scan-thumb .scan-preview{width:100%;height:100%;max-height:none;object-fit:cover}
+.review>.scan-thumb::after{content:"";position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;background:rgba(16,43,36,.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5'/%3E%3C/svg%3E") center/13px no-repeat}
+.review>[data-status]{grid-column:2;align-self:start;margin:0;padding:10px 12px;border-radius:12px;background:#eaf0e3;font-size:15px;line-height:1.35}
+.review>[data-status].check{background:#fff5df;color:#77521a}
+.review>.scan-capture+button{grid-column:2;justify-self:start;width:auto;min-height:44px;margin:0;padding:8px 12px 8px 2px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+/* Knappen "Scan igen" ligger før beskeden i koden, men vises efter den. */
+.review>[data-status]{grid-row:2}.review>.scan-capture+button{grid-row:3}
+.review.no-camera>.scan-capture{grid-row:2}.review.no-camera>[data-status]{grid-row:3}.review.no-camera>.scan-capture+button{grid-row:4}
+.review>form{grid-column:1/-1;grid-row:5;display:flex;flex-direction:column}
+.review form label{margin:12px 0 0;font-size:15px}
+.review form input,.review form textarea,.delivery-scan.review form input[type=date]{display:block;width:100%;max-width:none;min-height:50px;margin-top:6px}
+.delivery-scan.review form input[type=date]{height:50px}
+.review form [name=order]{font-size:22px;font-weight:700;letter-spacing:.08em}
+.review form label.check input,.review form label.check textarea{border-color:#c98a1b;background:#fff8e8;box-shadow:0 0 0 1px #c98a1b}
+.review .scan-pair{gap:12px}
+.review form .muted{margin:14px 0 18px;font-size:13px;line-height:1.45}
+.review form [data-replace-note]{margin-top:-8px}
+.scan-submit{position:sticky;bottom:0;z-index:2;margin:auto calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:12px var(--pr) calc(12px + env(safe-area-inset-bottom,0px)) var(--pl);background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px #173e330d}
+.scan-submit button{min-height:54px;margin:0;border-radius:14px;font-size:18px;font-weight:800}
+.scan-submit p{margin:0 0 10px;color:#a53829;font-size:14px;line-height:1.35}
+/* Billedet i stort format, som i billedfremviseren */
+.delivery-scan.zoomed{overflow:hidden}
+.zoomed>.scan-thumb{position:fixed;inset:0;z-index:5;width:100%;height:100%;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;background:#0a0d0c}
+.delivery-scan.zoomed>.scan-thumb .scan-preview{object-fit:contain}
+.zoomed>.scan-thumb::after{content:"✕";display:flex;align-items:center;justify-content:center;top:calc(12px + env(safe-area-inset-top,0px));right:14px;bottom:auto;width:44px;height:44px;background:#fff;color:#173e33;font-size:20px;font-weight:700}
+@media (max-width:680px),(max-height:560px){
+ .delivery-scan.review{inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border-radius:0}
+ .review>.row{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+}
+/* 1.6.0: "Ordren findes allerede" øverst på registreringen */
+#packing{overflow-anchor:none}
+#existing{scroll-margin-top:calc(12px + env(safe-area-inset-top,0px))}
+#existing .notice{margin:12px 0 14px}
+#existing .choice{background:#fff5df;border:1px solid #e3c78f;color:#5f420f}
+#existing .choice strong{font-size:18px}
+#existing .choice p{margin:4px 0 0;font-size:15px}
+#existing .choice button{display:block;width:100%;min-height:50px;margin:10px 0 0}
+#saveHint.warn{color:#8a5a0f}
+/* 1.6.0: version og "Søg efter opdatering" bliver nederst på skærmen, også når der kun er få ordretyper */
+body[data-role=warehouse]{display:flex;flex-direction:column}
+body[data-role=warehouse]>*{flex:none}
+body[data-role=warehouse]>main{flex:1 0 auto;width:100%}
+.app-version{margin:0;font-size:.8rem;color:#65766c}
+body[data-role=warehouse] .update-controls{padding:12px 18px 10px}
