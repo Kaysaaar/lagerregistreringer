@@ -18,9 +18,12 @@ window.PackingScan={busy:false,cameraCrop(width,height,ratio){
  // Felter, der ikke kunne læses, eller som serveren er i tvivl om (uncertain). De vises gule på kontrolskærmen og nævnes øverst.
  const unsure=name=>!result[name]||(result.uncertain||[]).includes(name);
  const flags=[unsure('order')&&['order','ordrenummer'],!orderOnly&&unsure('count')&&['count','antal colli'],unsure('totalWeight')&&['total','vægt'],!orderOnly&&unsure('deliveryDate')&&['deliveryDate','leveringsdag'],!orderOnly&&(result.externalDocUnclear||(result.uncertain||[]).includes('externalDoc'))&&['externalDoc','eksternt bilagsnr.'],!orderOnly&&unsure('customer')&&['customer',mode==='label'?'leveringsnavn':'leveringsmodtager'],!orderOnly&&unsure('city')&&['city','by'],!orderOnly&&(unsure('address')||result.addressSource==='customer')&&['address','leveringsadresse']];
+ // Er slet intet læst, må felterne fra en tidligere scanning ikke ligne noget, der står på labelen.
+ if(!orderOnly&&!['order','count','totalWeight','customer','address'].some(name=>result[name])&&!flags[4])flags.push(['externalDoc','eksternt bilagsnr.']);
  return flags.filter(Boolean).map(([field,label])=>({field,label}));
 },reviewMessage(flags,{mode="delivery",customerAddress=false,edited=false,twice=false}={}){
  const paper=mode==='label'?'labelen':'følgesedlen',names=flags.map(f=>f.label),list=names.length>1?names.slice(0,-1).join(', ')+' og '+names.at(-1):names[0];
+ if(names.length>=8)return (mode==='label'?'Labelen':'Følgesedlen')+' kunne ikke læses. Scan igen, eller udfyld felterne selv.';
  if(!names.length&&twice&&!edited)return 'Læst to gange med samme resultat.';
  if(!names.length)return (edited?'':'Alt er aflæst. ')+'Sammenlign felterne med '+paper+'.';
  return (names.length>3?'Tjek de '+names.length+' gule felter. De':'Tjek '+list.replace(/\.$/,'')+'. '+(names.length>1?'De gule felter':'Det gule felt'))+' kunne ikke læses sikkert.'+(customerAddress&&flags.some(f=>f.field==='address')?' Kundens adresse er brugt som forslag.':'');

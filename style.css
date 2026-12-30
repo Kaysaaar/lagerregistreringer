@@ -579,3 +579,34 @@ body[data-role=warehouse]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI
 /* 1.7.2 Android: træk ned må ikke genindlæse siden midt i en registrering, og telefonens tvungne mørke tema må ikke ændre de gule felter. */
 :root{color-scheme:light only}
 html,body{overscroll-behavior-y:contain}
+/* Telefonens oversigt (1.8.0) */
+.type-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.type-start .type-top .eyebrow{margin:0}
+#openRecent{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border:1px solid var(--line);border-radius:22px;background:#fff;color:#204c3b;font-size:16px;font-weight:700}
+#openRecent svg,#closeRecent svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.recent-head{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.recent-head h1{margin:0;font-size:30px;line-height:1.1}
+#closeRecent{display:grid;place-items:center;flex-shrink:0;width:44px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:#204c3b}
+.recent .type-intro{margin-bottom:14px}
+#recentSearch{width:100%;min-height:50px;margin:0;font-size:17px;-webkit-appearance:none;appearance:none}
+.recent-filter{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 0 0;padding:4px;border-radius:14px;background:#e3e9df}
+.recent-filter button{min-height:44px;padding:6px;border:0;border-radius:11px;background:transparent;color:#2f4b3f;font-size:16px;font-weight:700}
+.recent-filter button[aria-pressed=true]{background:#fff;color:#173e33;box-shadow:0 1px 4px #173e3322}
+.recent-day{margin:20px 2px 8px;font-size:15px;font-weight:700;color:#4f6257}
+.recent-item{display:flex;align-items:flex-start;gap:12px;width:100%;margin:0 0 10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;color:#173e33;text-align:left;font-weight:400}
+.recent-item[aria-busy=true]{opacity:.55}
+.recent-who{flex-shrink:0;display:grid;place-items:center;width:54px;min-height:54px;padding:4px;border-radius:12px;background:#e6eee2;color:#204c3b;font-size:18px;font-weight:800;line-height:1.05;text-align:center;overflow:hidden;overflow-wrap:anywhere}
+.recent-item.mine .recent-who{background:#204c3b;color:#fff}
+.recent-text{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.recent-text strong{font-size:19px;letter-spacing:.02em}
+.recent-text strong small{font-size:14px;font-weight:400;letter-spacing:0}
+.recent-by,.recent-facts{font-size:14px;color:#4a5f53}
+.recent-by b{color:#173e33}
+.recent-facts em{white-space:nowrap;font-style:normal;font-weight:700;color:#8a5a00}
+.recent-wait{margin:14px 0 0;padding:12px 14px;border:1px dashed #a9b8a6;border-radius:14px;font-size:15px;line-height:1.4}
+.recent-empty{margin:26px 4px;color:#4f6257;text-align:center}
+.edit-booked{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff4e0;color:#7a4d00}
+#order[readonly]{background:#eef1eb;color:#3d5247}
+.order-locked{margin:-6px 0 6px}
+.recent .notice p{margin:0 0 10px}
+.recent .notice{margin:14px 0 0}
