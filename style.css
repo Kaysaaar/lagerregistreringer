@@ -166,7 +166,13 @@ body[data-role=office] .office-tools{position:sticky;top:0;z-index:100;backgroun
 .stepper{display:flex;align-items:stretch;min-height:54px;border:1px solid #b9cabc;border-radius:12px;background:#fff;overflow:hidden}
 .stepper button{width:50px;min-height:52px;padding:0;border:0;border-radius:0;background:#eef3ec;color:#204c3b;font-size:24px;font-weight:700}
 .stepper button:disabled{opacity:.4;cursor:default}
-.stepper output{flex:1;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+.stepper input{flex:1;width:0;min-width:0;min-height:52px;margin:0;padding:0;border:0;border-radius:0;background:transparent;text-align:center;font-size:22px;font-weight:800}
+.stepper input:focus{outline:0;background:#f3f8f1}
+.stepper:focus-within{border-color:#2f5d4a;box-shadow:0 0 0 2px #2f5d4a33}
+.stepper button{-webkit-user-select:none;user-select:none}
+@media(max-width:350px){.stepper button{width:40px}.stepper input{font-size:20px}}
+/* 1.7.1: hurtige tryk (fx på +) må ikke udløse iPhones dobbelttryk-zoom. Zoom med to fingre virker stadig. */
+html,button,a,label,input,select,textarea,summary,.stepper{touch-action:manipulation}
 .form-card .manual-delivery-link{align-self:flex-start;margin:0}
 .form-card #deliveryInfo:empty{display:none}
 .photo-card{margin-bottom:14px}
