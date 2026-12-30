@@ -6,6 +6,8 @@ window.LiveCamera={
  ready(video,stream){const track=stream&&stream.getVideoTracks()[0];return !!track&&track.readyState==='live'&&!track.muted&&!video.paused&&video.readyState>=2;},
  // Android vibrerer her. iPhone har ikke vibrate; dér kommer trykket fra, at udløseren er en ægte kontakt (input switch), som fingeren rammer.
  haptic(){try{if(navigator.vibrate)navigator.vibrate(25);}catch(e){}},
+ // Billedet tones først ind, når det kører. De første billeder på iPhone kan have et andet format, og så hopper rammen.
+ reveal(video){let timer=0;const on=()=>{clearTimeout(timer);video.classList.add('shown');};video.classList.remove('shown');timer=setTimeout(on,900);if('requestVideoFrameCallback' in HTMLVideoElement.prototype)video.requestVideoFrameCallback(()=>video.requestVideoFrameCallback(on));else video.addEventListener('playing',on,{once:true});},
  // stream(): den aktive stream eller null. restart(): åbner kameraet forfra. failed(): kaldes, når tre genstarter i træk ikke gav et billede.
  watch(video,{stream,restart,failed}){
   const frames='requestVideoFrameCallback' in HTMLVideoElement.prototype;

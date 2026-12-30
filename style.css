@@ -468,6 +468,24 @@ body[data-role=warehouse] #viewer #viewerCount{position:absolute;left:0;right:0;
 @media (prefers-reduced-motion:reduce){.camera-stage.snap::after,.sheet[open]{animation:none}}
 /* 1.6.0: kontrolskærmen efter scanning. Lille billede og besked øverst, felterne med det samme og knappen fast i bunden. */
 .camera-live>form,.camera-live>.scan-thumb{display:none}
+/* 1.6.1: åbning, kamera, aflæsning og fejl vises i den samme sorte fulde skærm. Det optagne billede står præcis, hvor kamerabilledet var. */
+#camera video,.delivery-scan .scan-video{opacity:0}
+#camera video.shown,.delivery-scan .scan-video.shown{opacity:1;transition:opacity .18s}
+.delivery-scan.reading>.scan-thumb:not([hidden]),.delivery-scan.failed:not(.no-camera)>.scan-thumb:not([hidden]){grid-column:1/-1;grid-row:3;align-self:stretch;display:block;width:100%;height:100%;min-height:0;margin:0;border-radius:0;background:transparent;pointer-events:none}
+.label-scan.delivery-scan.reading>.scan-thumb:not([hidden]),.label-scan.delivery-scan.failed:not(.no-camera)>.scan-thumb:not([hidden]){align-self:center;width:min(calc(100% - 24px),calc((100dvh - 236px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*2/3));height:auto;aspect-ratio:2/3;border:2px solid rgba(255,255,255,.85);border-radius:16px;overflow:hidden}
+.delivery-scan.camera-live>.scan-thumb .scan-preview{width:100%;height:100%;max-height:none;margin:0;object-fit:contain}
+.camera-live:not(.live)>.row+p{visibility:hidden}
+.reading>.scan-capture{visibility:hidden}
+.reading>[data-status]{display:flex;align-items:center;gap:10px}
+.reading>[data-status]::before{content:"";flex:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:scan-spin .8s linear infinite}
+@keyframes scan-spin{to{transform:rotate(360deg)}}
+.failed>.shutter{display:none}
+.camera-live.failed>.scan-capture+button{display:block;grid-column:2;grid-row:4;width:auto;min-height:50px;margin:0;padding:12px 24px;border:0;border-radius:999px;background:#fff;color:#173e33}
+.camera-live.failed.no-camera>[data-status]{align-self:center;margin:0}
+@media (orientation:landscape) and (max-height:560px){
+ .label-scan.delivery-scan.reading>.scan-thumb:not([hidden]),.label-scan.delivery-scan.failed:not(.no-camera)>.scan-thumb:not([hidden]),.delivery-scan.reading>.scan-thumb:not([hidden]),.delivery-scan.failed:not(.no-camera)>.scan-thumb:not([hidden]){grid-column:1;grid-row:1/-1;align-self:stretch;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
+ .camera-live.failed>.scan-capture+button{grid-column:2;grid-row:3;padding:12px 18px}
+}
 .scan-thumb{display:block;min-height:0;margin:0 auto 16px;padding:0;border:0;border-radius:12px;background:transparent}
 .delivery-scan .scan-thumb .scan-preview{display:block;margin:0 auto}
 .delivery-scan.review{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:repeat(4,auto) 1fr;gap:0 14px;--pl:max(20px,env(safe-area-inset-left,0px));--pr:max(20px,env(safe-area-inset-right,0px));padding:0 var(--pr) 0 var(--pl);overflow-y:auto;overscroll-behavior:contain}
@@ -521,3 +539,34 @@ body[data-role=warehouse]>*{flex:none}
 body[data-role=warehouse]>main{flex:1 0 auto;width:100%}
 .app-version{margin:0;font-size:.8rem;color:#65766c}
 body[data-role=warehouse] .update-controls{padding:12px 18px 10px}
+/* 1.6.1: samme skrift som kontoret, ét kompakt kort til alle colli og ens feltstørrelser */
+body[data-role=warehouse]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.parcels-card{padding:14px 12px 16px;margin-bottom:14px}
+.parcels-card>.row{min-height:44px;margin-bottom:6px;padding-left:4px}
+.parcels-card h2{font-size:1rem}
+#sameDims{width:auto;min-height:44px;margin:0;padding:8px 14px;font-size:14px}
+#sameHint{margin:0 4px 8px}
+.parcel-grid{display:grid;grid-template-columns:18px repeat(3,minmax(0,1fr)) minmax(0,1.45fr) 36px;gap:6px;align-items:center}
+.single .parcel-grid{grid-template-columns:18px repeat(3,minmax(0,1fr)) minmax(0,1.45fr)}
+.parcel-heads{margin-bottom:6px;font-size:13px;font-weight:600;text-align:center;line-height:1.25}
+.parcel-heads small{display:block;font-size:12px}
+.parcel-row+.measurement-warning+.parcel-row{margin-top:8px}
+.parcel-row strong{text-align:center;font-size:16px}
+.parcel-row input{min-width:0;min-height:50px;margin:0;padding:0 2px;text-align:center;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.parcel-row input::placeholder{color:#75857b;font-weight:400}
+.parcel-row button{display:flex;align-items:center;justify-content:center;width:36px;min-height:50px;padding:0;border:0;background:transparent}
+.date-count-row #deliveryDay{height:54px;min-height:54px;margin-top:7px;border-radius:12px}
+.sheet [data-sheet-text]{margin:0 0 6px;text-align:center;font-size:15px;line-height:1.45;color:#4c5f55;white-space:pre-line}
+@media (orientation:landscape) and (max-height:560px){
+ .sheet [data-sheet-text]{grid-column:1/-1}
+}
+@media (max-width:350px){
+ .parcels-card{padding:12px 8px 14px}
+ .parcels-card>.row h2{font-size:15px}
+ #sameDims{padding:8px 10px;font-size:13px}
+ .parcel-grid{grid-template-columns:14px repeat(3,minmax(0,1fr)) minmax(0,1.45fr) 30px;gap:4px}
+ .single .parcel-grid{grid-template-columns:14px repeat(3,minmax(0,1fr)) minmax(0,1.45fr)}
+ .parcel-heads{font-size:12px;font-weight:500}
+ .parcel-row input{padding:0;font-size:16px;letter-spacing:-.04em}
+ .parcel-row button{width:30px}
+}
