@@ -610,3 +610,7 @@ html,body{overscroll-behavior-y:contain}
 .order-locked{margin:-6px 0 6px}
 .recent .notice p{margin:0 0 10px}
 .recent .notice{margin:14px 0 0}
+#savedPhotos .caption{margin:0 0 6px}
+#savedPhotos .text-button{margin:0 0 12px}
+#savedPhotos .photo-strip{margin-bottom:14px}
+button.photo-tile-empty{border:0;font-size:14px;line-height:1.35;font-weight:600}

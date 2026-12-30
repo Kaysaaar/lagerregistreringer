@@ -49,6 +49,14 @@ window.PackingData={
   if(!this.ensurePlan(d))return !d.carrier?.simple&&d.parcels.some(p=>this.weighed(p))?'typed':'missing';
   list[index].counted=true;this.changeTotal(d,kg-before);return 'added';
  },
+ // 2026-12-30 (1.9.0): bilagsnumre står i ét felt med komma imellem. d.extraDocs husker, hvilke der kom fra ekstra ordrer, så de kan fjernes igen:
+ // {order, doc, own:true, hvis nummeret ikke også stod der i forvejen}.
+ docs(v){return [...new Set(String(v||'').split(',').map(x=>x.trim()).filter(Boolean))];},
+ setMainDoc(d,value){if(value===d.externalDoc)return;const main=this.docs(value),extra=d.extraDocs||[];extra.forEach(x=>{x.own=!main.includes(x.doc);});d.externalDoc=this.docs([...main,...extra.map(x=>x.doc)].join(',')).join(', ');},
+ extraDoc(d,order){const list=d.extraDocs||[];return list.find(x=>x.order===order)||list.find(x=>this.sameOrder(x.order,order)&&!(d.extraOrders||[]).includes(x.order))||null;},
+ dropExtraDoc(d,order){const hit=this.extraDoc(d,order);if(!hit)return '';d.extraDocs=d.extraDocs.filter(x=>x!==hit);if(!hit.own||d.extraDocs.some(x=>x.doc===hit.doc))return '';d.externalDoc=this.docs(d.externalDoc).filter(x=>x!==hit.doc).join(', ');return hit.doc;},
+ // Svar: false, hvis der ikke er plads til nummeret i feltet.
+ addExtraDoc(d,order,doc){if(!doc)return true;const now=this.docs(d.externalDoc),next=this.docs([...now,doc].join(',')).join(', ');if(next.length>200)return false;(d.extraDocs=d.extraDocs||[]).push({order,doc,own:!now.includes(doc)});d.externalDoc=next;return true;},
  // Fjerner ordren og trækker dens vægt fra igen. Svar: true, hvis totalvægten blev rettet.
  removeExtra(d,index){
   const list=this.alignExtras(d),kg=list[index]?.counted&&d.weightPlan?.enabled?list[index].kg:0;
